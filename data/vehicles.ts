@@ -46,6 +46,63 @@ export const PETROL_BIKES: PetrolBike[] = [
   { id: "fzs", name: "Yamaha FZ-S Fi V4", onRoadPrice: 156000, mileage: 47, yearlyMaint: 5400 },
   { id: "apache", name: "TVS Apache RTR 160 4V", onRoadPrice: 158000, mileage: 44, yearlyMaint: 5800 },
   { id: "xtreme160", name: "Hero Xtreme 160R 4V", onRoadPrice: 162000, mileage: 45, yearlyMaint: 5600 },
+
+  {
+    id: "hunter350",
+    name: "Royal Enfield Hunter 350",
+    mileage: 36,
+    onRoadPrice: 175000,
+    yearlyMaint: 6500,
+  },
+  {
+    id: "classic350",
+    name: "Royal Enfield Classic 350",
+    mileage: 35,
+    onRoadPrice: 230000,
+    yearlyMaint: 7000,
+  },
+  {
+    id: "mt15",
+    name: "Yamaha MT-15 V2",
+    mileage: 48,
+    onRoadPrice: 205000,
+    yearlyMaint: 5500,
+  },
+  {
+    id: "r15v4",
+    name: "Yamaha R15 V4",
+    mileage: 45,
+    onRoadPrice: 225000,
+    yearlyMaint: 6000,
+  },
+  {
+    id: "pulsarn160",
+    name: "Bajaj Pulsar N160",
+    mileage: 45,
+    onRoadPrice: 165000,
+    yearlyMaint: 5000,
+  },
+  {
+    id: "pulsarns200",
+    name: "Bajaj Pulsar NS200",
+    mileage: 38,
+    onRoadPrice: 185000,
+    yearlyMaint: 5800,
+  },
+  {
+    id: "duke200",
+    name: "KTM 200 Duke",
+    mileage: 34,
+    onRoadPrice: 240000,
+    yearlyMaint: 7500,
+  },
+  {
+    id: "ronin",
+    name: "TVS Ronin",
+    mileage: 42,
+    onRoadPrice: 175000,
+    yearlyMaint: 5500,
+  },
 ];
 
 export const EV_BIKES: EvBike[] = [

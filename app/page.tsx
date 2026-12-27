@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { PETROL_BIKES, EV_BIKES, POPULAR_MATCHUPS } from "../data/vehicles";
 import { COPY, type Language } from "../data/translations";
 
@@ -14,7 +16,9 @@ function calculateEMI(principal: number, annualRate: number, months: number): nu
   return (principal * r * factor) / (factor - 1);
 }
 
-export default function Home() {
+function RideMathCalculator() {
+  const searchParams = useSearchParams();
+
   const [lang, setLang] = useState<Language>("en");
   const [mode, setMode] = useState<CalcMode>("compare");
 
@@ -71,6 +75,35 @@ export default function Home() {
       setEvMaintYearly(bike.yearlyMaint);
     }
   };
+
+  // Pre-load bike when arriving from /bikes page
+  useEffect(() => {
+    const pParam = searchParams.get("petrol");
+    const eParam = searchParams.get("ev");
+
+    if (pParam) {
+      const bike = PETROL_BIKES.find((b) => b.id === pParam);
+      if (bike) {
+        setPetrolId(bike.id);
+        setMileage(bike.mileage);
+        setPetrolOnRoad(bike.onRoadPrice);
+        setPetrolMaintYearly(bike.yearlyMaint);
+        setMode("compare");
+      }
+    }
+
+    if (eParam) {
+      const bike = EV_BIKES.find((b) => b.id === eParam);
+      if (bike) {
+        setEvId(bike.id);
+        setEvRange(bike.evRange);
+        setBatteryKwh(bike.batteryKwh);
+        setEvOnRoad(bike.onRoadPrice);
+        setEvMaintYearly(bike.yearlyMaint);
+        setMode("compare");
+      }
+    }
+  }, [searchParams]);
 
   const loadComparison = (pId: string, eId: string) => {
     handlePetrolSelect(pId);
@@ -167,32 +200,38 @@ export default function Home() {
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-cyan-100">
       {/* Sticky Header */}
       <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-md shadow-xs">
-        <div className="max-w-5xl mx-auto px-4 sm:px-5 h-16 flex items-center justify-between">
-          <a href="#" className="flex items-center gap-2">
+        <div className="max-w-5xl mx-auto px-4 sm:px-5 h-16 flex items-center justify-between gap-3">
+          <Link href="/" className="flex items-center gap-2 shrink-0">
             <span className="inline-block w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-cyan-600 to-orange-500" />
             <span className="text-2xl font-extrabold tracking-tight">
               <span className="text-slate-900">Ride</span>
               <span className="text-orange-600">Math</span>
             </span>
-          </a>
+          </Link>
 
-          <nav className="hidden sm:flex items-center gap-7 text-sm font-semibold text-slate-600">
-            <a href="#calculator" className="hover:text-cyan-700 transition">
+          <nav className="flex items-center gap-4 sm:gap-7 text-xs sm:text-sm font-semibold text-slate-600">
+            <a href="#calculator" className="text-cyan-700 font-bold">
               {t.navCalculators}
             </a>
-            <a href="#compare" className="hover:text-cyan-700 transition">
+            <Link href="/bikes" className="hover:text-cyan-700 transition">
+              {lang === "en" ? "Bikes" : "బైక్‌లు"}
+            </Link>
+            <a
+              href="#compare"
+              className="hidden sm:inline hover:text-cyan-700 transition"
+            >
               {t.navCompare}
             </a>
           </nav>
 
           <button
             onClick={() => setLang(lang === "en" ? "te" : "en")}
-            className="px-3.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:border-cyan-500 text-xs font-semibold tracking-wide transition cursor-pointer"
+            className="px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:border-cyan-500 text-xs font-semibold tracking-wide transition cursor-pointer shrink-0"
           >
             <span className={lang === "en" ? "text-cyan-700" : "text-slate-400"}>
               EN
             </span>
-            <span className="mx-1.5 text-slate-300">/</span>
+            <span className="mx-1 text-slate-300">/</span>
             <span className={lang === "te" ? "text-orange-600" : "text-slate-400"}>
               తెలుగు
             </span>
@@ -201,7 +240,10 @@ export default function Home() {
       </header>
 
       {/* Main Content */}
-      <main id="calculator" className="max-w-5xl mx-auto px-4 sm:px-5 pt-8 pb-16">
+      <main
+        id="calculator"
+        className="max-w-5xl mx-auto px-4 sm:px-5 pt-8 pb-16 scroll-mt-16"
+      >
         <div className="max-w-2xl mb-7">
           <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-cyan-50 text-cyan-700 border border-cyan-200 mb-3">
             {t.badge}
@@ -760,7 +802,10 @@ export default function Home() {
                       </p>
                       {includeOwnership && useLoan && (
                         <p className="text-[11px] text-slate-500 tabular-nums mt-1">
-                          EMI: <strong className="text-slate-800">{formatINR(petrolEmi)}</strong>
+                          EMI:{" "}
+                          <strong className="text-slate-800">
+                            {formatINR(petrolEmi)}
+                          </strong>
                         </p>
                       )}
                     </div>
@@ -856,7 +901,7 @@ export default function Home() {
         </section>
 
         {/* Popular Matchups */}
-        <section id="compare" className="mt-14">
+        <section id="compare" className="mt-14 scroll-mt-16">
           <h2 className="text-2xl font-bold text-slate-900 mb-1">
             {t.popularComparisons}
           </h2>
@@ -892,5 +937,13 @@ export default function Home() {
         </div>
       </footer>
     </div>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-slate-50" />}>
+      <RideMathCalculator />
+    </Suspense>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import Link from "next/link";
 import { PETROL_BIKES, EV_BIKES } from "../../data/vehicles";
 import { type Language } from "../../data/translations";
@@ -20,7 +20,7 @@ interface UnifiedBike {
   calcUrl: string;
 }
 
-const IMAGE_EXTENSIONS = ["webp", "png", "jpg"] as const;
+const IMAGE_EXTENSIONS = ["jpg", "webp", "png", "jpeg"] as const;
 
 function BikeImage({
   id,
@@ -34,7 +34,19 @@ function BikeImage({
   placeholderLabel: string;
 }) {
   const [extIndex, setExtIndex] = useState(0);
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const failed = extIndex >= IMAGE_EXTENSIONS.length;
+
+  const advanceFrom = (idx: number) => {
+    setExtIndex((prev) => (prev === idx ? idx + 1 : prev));
+  };
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (!failed && img && img.complete && img.naturalWidth === 0) {
+      advanceFrom(extIndex);
+    }
+  }, [extIndex, failed]);
 
   return (
     <div
@@ -59,10 +71,11 @@ function BikeImage({
 
       {!failed ? (
         <img
+          key={extIndex}
+          ref={imgRef}
           src={`/bikes/${id}.${IMAGE_EXTENSIONS[extIndex]}`}
           alt={name}
-          loading="lazy"
-          onError={() => setExtIndex((prev) => prev + 1)}
+          onError={() => advanceFrom(extIndex)}
           className="h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-105"
         />
       ) : (
